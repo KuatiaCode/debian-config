@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Scrcpy
+GenericName=Espejo de Android
+Comment=Ver y controlar el móvil Android por USB o Wi-Fi
+Exec=sh -c "scrcpy || { echo; echo 'Scrcpy no pudo iniciar. Revisa el cable, la depuracion USB y la autorizacion del movil.'; read -r _; }"
+Icon=scrcpy
+Terminal=true
+Categories=Utility;
+Keywords=android;movil;telefono;espejo;adb;depuracion;
+StartupNotify=false

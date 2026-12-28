@@ -1,0 +1,423 @@
+# Configuración por defecto para Sway
+#
+# Copia este archivo a ~/.config/sway/config y edítalo a tu gusto.
+#
+# Lee 'man 5 sway' para una referencia completa.
+
+#################
+### Variables ###
+#################
+
+# Tecla de logotipo (Super / Windows). Usa Mod1 para la tecla Alt.
+set $mod Mod4
+
+# Teclas de dirección en la fila central (estilo Vim)
+set $left h
+set $down j
+set $up k
+set $right l
+
+# Tu emulador de terminal preferido
+set $term kitty
+
+# Tu lanzador de aplicaciones preferido
+# fuzzel lee archivos .desktop, así que encuentra apps Flatpak (Bitwarden, etc.)
+set $menu fuzzel
+
+include /etc/sway/config-vars.d/*
+
+############################################
+### Configuración de salidas (Pantallas) ###
+############################################
+
+# Fondo de pantalla por defecto (hay más resoluciones en /usr/share/backgrounds/sway/)
+# Esto está comentado en Debian porque los fondos están en el paquete independiente sway-backgrounds.
+# Instalar dicho paquete coloca un archivo de configuración en /etc/sway/config.d/
+# output * bg /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
+#
+# Ejemplo de configuración:
+#
+#   output HDMI-A-1 resolution 1920x1080 position 1920,0
+#
+# Puedes obtener el nombre de tus salidas ejecutando: swaymsg -t get_outputs
+# Configuración de pantallas y workspaces gestionada por nwg-displays:
+include ~/.config/sway/outputs
+include ~/.config/sway/workspaces
+
+###########################################
+### Configuración de inactividad (Idle) ###
+###########################################
+# Gestionado en la sección Autostart de este archivo (swayidle + swaylock)
+
+###########################################################################
+### Configuración de dispositivos de entrada (Touchpad, teclado, ratón) ###
+###########################################################################
+
+# Configuración del Touchpad
+
+ input "1739:52545:SYNA7DB5:01_06CB:CD41_Touchpad" {
+    tap enabled
+    tap_button_map lrm
+    click_method clickfinger
+    dwt disabled
+    natural_scroll enabled
+    middle_emulation enabled
+}
+
+# Configuración del teclado
+# Dos distribuciones: inglés (US) y español latinoamericano (latam).
+# Alt+Shift alterna entre ambas (grupo XKB, no un atajo de Sway).
+input type:keyboard {
+    xkb_layout "us,latam"
+    xkb_options "grp:alt_shift_toggle"
+    # Mantener el teclado numérico activo desde el arranque.
+    xkb_numlock enabled
+}
+
+# Puedes obtener el nombre de tus entradas ejecutando: swaymsg -t get_inputs
+# Lee 'man 5 sway-input' para obtener más información sobre esta sección.
+
+# Sin foco automático al pasar el cursor: la ventana con foco solo cambia
+# con los atajos (o al hacer clic). Sway trae "focus_follows_mouse yes"
+# por defecto, así que hay que ponerlo explícitamente en "no" para anularlo.
+# Para volver al comportamiento anterior: cambiar "no" por "yes".
+focus_follows_mouse no
+
+########################################
+### Atajos de teclado (Key bindings) ###
+########################################
+
+# Aspectos básicos:
+#
+# Iniciar una terminal
+bindsym $mod+Return exec $term
+
+# Cerrar la ventana que tiene el foco
+bindsym $mod+q kill
+
+# Abrir el lanzador de aplicaciones
+bindsym $mod+space exec $menu
+
+# Gestor de archivos
+bindsym $mod+e exec thunar
+
+# Portapapeles: elegir una entrada del historial (cliphist) y pegarla
+bindsym $mod+Shift+v exec ~/.local/bin/clip-pick
+
+# Portapapeles: atajo corto alternativo para el mismo selector.
+# ($mod+v está ocupado por splitv; Alt+v no lo usa kitty ni Sway.)
+bindsym Alt+v exec ~/.local/bin/clip-pick
+
+# Portapapeles: borrar una entrada del historial
+bindsym $mod+Ctrl+v exec ~/.local/bin/clip-del
+
+# Bloquear pantalla (~/.local/bin/lock usa swaylock-effects: reloj + HUD)
+bindsym $mod+l exec ~/.local/bin/lock
+
+# Modo presentación: no bloquea ni apaga la pantalla por inactividad.
+# También se activa/desactiva con un clic en el bloque PRES de la barra.
+bindsym $mod+Shift+p exec ~/.local/bin/presentation toggle
+
+# Menú de sesión (wlogout): bloquear, salir, suspender, reiniciar y apagar
+# Configuración: ~/.config/wlogout/layout y ~/.config/wlogout/style.css
+bindsym $mod+Delete exec wlogout
+
+# Arrastrar ventanas flotantes manteniendo presionado $mod y el botón izquierdo del ratón.
+# Redimensionarlas con el botón derecho del ratón + $mod.
+# A pesar del nombre, también funciona en ventanas en mosaico.
+# Cambia 'normal' por 'inverse' para usar el botón izquierdo para redimensionar y el derecho para arrastrar.
+floating_modifier $mod normal
+
+# Recargar el archivo de configuración
+bindsym $mod+Shift+r reload
+
+# Salir de sway (cierra tu sesión de Wayland)
+bindsym $mod+Shift+e exec swaynag -t warning -m 'Has presionado el atajo de salida. ¿Realmente quieres salir de sway? Esto cerrará tu sesión de Wayland.' -B 'Sí, salir de sway' 'swaymsg exit'
+
+#
+# Movimiento del foco:
+#
+# Mover el foco entre ventanas (estilo Vim; $mod+l se reasignó a swaylock, usa $mod+Right para ir a la derecha)
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+# bindsym $mod+$right focus right
+
+# O usar las flechas del teclado
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Mover la ventana con el foco en la dirección indicada (Vim + Shift)
+bindsym $mod+Shift+$left move left
+bindsym $mod+Shift+$down move down
+bindsym $mod+Shift+$up move up
+bindsym $mod+Shift+$right move right
+
+# Igual con las flechas del teclado
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# Alt+Tab: pasar a la siguiente ventana/pestaña del layout (estilo Windows).
+# "focus tiling" primero evita quedarse atrapado en una ventana flotante.
+# El inverso Alt+Shift+Tab no se usa porque Alt+Shift cambia el layout del
+# teclado (grp:alt_shift_toggle). Kitty no define Alt+Tab, así que no hay
+# conflicto con sus atajos (Ctrl+Tab y Ctrl+Shift+Tab cambian de pestaña).
+bindsym Alt+Tab focus tiling, focus next
+
+#
+# Espacios de trabajo (Workspaces):
+#
+# Cambiar al espacio de trabajo correspondiente
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+
+# Mover el contenedor con el foco al espacio de trabajo correspondiente
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+# Nota: los espacios de trabajo pueden tener cualquier nombre, no solo números.
+# El rango del 1 al 10 se define por defecto.
+
+#######################################
+### Distribución y diseño (Layout): ###
+#######################################
+
+# Espaciado (gaps) en píxeles:
+#   inner -> separación entre ventanas vecinas
+#   outer -> separación entre las ventanas y los bordes de la pantalla
+#            (incluye el borde inferior de la barra swaybar)
+#   smart_gaps off -> mantiene el espacio aunque haya una sola ventana
+gaps inner 10
+gaps outer 3
+smart_gaps off
+
+# Borde siempre visible (sin smart_borders) para que el color de foco se vea
+# también cuando hay una sola ventana en el espacio de trabajo.
+smart_borders off
+
+# Puedes 'dividir' el contenedor actual con
+# $mod+b o $mod+v, para divisiones horizontales y verticales respectivamente.
+bindsym $mod+b splith
+bindsym $mod+v splitv
+
+# Cambiar el contenedor actual entre diferentes estilos de distribución
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+#bindsym $mod+e layout toggle split
+
+# Poner en pantalla completa la ventana con foco
+bindsym $mod+f fullscreen
+
+# Alternar la ventana actual entre modo mosaico y modo flotante
+bindsym $mod+Shift+space floating toggle
+
+# Alternar el foco entre el área de mosaico y el área flotante
+#bindsym $mod+space focus mode_toggle
+
+# Mover el foco al contenedor padre
+bindsym $mod+a focus parent
+
+#
+# Scratchpad (Bloc de notas / área oculta temporal):
+#
+# Sway incluye un 'scratchpad', que funciona como un almacén oculto para ventanas.
+# Puedes enviar ventanas allí y recuperarlas más tarde.
+
+# Mover la ventana con el foco al scratchpad
+bindsym $mod+Shift+minus move scratchpad
+
+# Mostrar la siguiente ventana del scratchpad u ocultar la ventana activa si viene de allí.
+# Si hay varias ventanas en el scratchpad, este comando rota cíclicamente entre ellas.
+bindsym $mod+minus scratchpad show
+
+###################################
+### Redimensionar contenedores: ###
+###################################
+
+mode "resize" {
+    # 'left' encoge el ancho del contenedor
+    # 'right' agranda el ancho del contenedor
+    # 'up' encoge la altura del contenedor
+    # 'down' agranda la altura del contenedor
+    bindsym $left resize shrink width 10px
+    bindsym $down resize grow height 10px
+    bindsym $up resize shrink height 10px
+    bindsym $right resize grow width 10px
+
+    # Igual con las flechas del teclado
+    bindsym Left resize shrink width 10px
+    bindsym Down resize grow height 10px
+    bindsym Up resize shrink height 10px
+    bindsym Right resize grow width 10px
+
+    # Volver al modo por defecto
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+
+##################################################
+### Teclas especiales y utilidades multimedia: ###
+##################################################
+
+# Teclas de ajuste de volumen mediante PulseAudio / PipeWire
+bindsym --locked XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle
+bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -10%
+bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +10%
+bindsym --locked XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
+
+# Teclas de ajuste de brillo de pantalla mediante brightnessctl
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 10%-
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set 10%+
+
+# Capturas de pantalla (grim + slurp) -> ~/.local/bin/screenshot
+# Guarda en ~/Imágenes/Capturas, copia al portapapeles y notifica con mako.
+bindsym Print exec ~/.local/bin/screenshot full
+bindsym Shift+Print exec ~/.local/bin/screenshot area
+bindsym Ctrl+Print exec ~/.local/bin/screenshot window
+
+#####################################
+### Colores de ventanas (bordes)  ###
+#####################################
+
+# Paleta Gruvbox Dark Hard (ver paleta-colores-gruvbox.txt)
+#   verde    #b8bb26  -> ventana con foco
+#   azul     #83a598  -> ventana enfocada-inactiva (aprox. 2.ª)
+#   naranja  #fe8019  -> ventanas sin foco
+#   rojo     #fb4934  -> ventana urgente (urgencia real, no 4.ª por foco)
+# Sway no permite asignar color a la 2.ª/3.ª/4.ª ventana por orden de foco:
+# solo existen estas clases globales.
+# Formato: client.<estado> <borde> <fondo> <texto> <indicador>
+# En modo "border pixel" sway pinta el marco con el color de fondo, por eso
+# borde y fondo llevan el mismo hex.
+
+client.focused           #b8bb26 #b8bb26 #1d2021 #b8bb26
+client.focused_inactive  #83a598 #83a598 #1d2021 #83a598
+client.unfocused         #fe8019 #fe8019 #1d2021 #fe8019
+client.urgent            #fb4934 #fb4934 #1d2021 #fb4934
+client.placeholder       #3c3836 #3c3836 #928374 #3c3836
+client.background        #1d2021
+
+# Borde fino y limpio (2 px) en mosaico y en flotantes
+default_border pixel 2
+default_floating_border pixel 2
+
+#####################################
+### Reglas de ventana (flotantes) ###
+#####################################
+
+# Apps que se lanzan desde los clics de la barra: se abren flotantes,
+# centradas y con un tamaño reducido (equivalente a $mod+Shift+space,
+# pero automático al nacer la ventana).
+
+for_window [app_id="nm-connection-editor"] floating enable, resize set 900 650, move position center
+for_window [app_id="org.gnome.Settings"] floating enable, resize set 1000 720, move position center
+for_window [app_id="org.pulseaudio.pavucontrol"] floating enable, resize set 850 600, move position center
+for_window [app_id="blueman-manager"] floating enable, resize set 850 600, move position center
+
+# nwg-clipman usa gtk-layer-shell (no es una ventana normal), así que
+# "for_window" no le afecta; se coloca solo donde indica su configuración.
+
+# btop se lanza en kitty con app_id "btop" (kitty -e btop desde la barra).
+# Descomenta si también lo quieres flotante:
+#for_window [app_id="btop"] floating enable, resize set 1000 650, move position center
+
+####################################
+### Barra de estado (Status Bar) ###
+####################################
+
+# Lee 'man 5 sway-bar' para más información sobre esta sección.
+bar {
+    position top
+    status_command i3blocks -c /home/sam/.config/i3blocks/config
+    # tamano de la barra
+    height 29
+    font pango:FiraCode Nerd Font Mono Bold 11
+    tray_output none
+
+    colors {
+        background #1d2021
+        statusline #ebdbb2
+        separator #504945
+
+        focused_background #282828
+        focused_statusline #fabd2f
+        focused_separator #504945
+
+        focused_workspace #282828 #282828 #fabd2f
+        active_workspace #282828 #282828 #ebdbb2
+        inactive_workspace #1d2021 #1d2021 #928374
+        urgent_workspace #282828 #282828 #fb4934
+    }
+}
+
+###############################
+### Iniciar Automaticamente ###
+###############################
+
+# exec_always con pgrep -> arranca al iniciar o al recargar ($mod+Shift+r)
+# si el proceso no está activo, evitando duplicados sin cerrar sesión.
+
+# Agente de permisos gráficos - Polkit (lxpolkit)
+# Atiende las solicitudes de contraseña de pkexec, discos y apps con privilegios
+exec_always sh -c 'pgrep -x lxpolkit >/dev/null || exec /usr/bin/lxpolkit'
+
+# rfkill de GNOME para el panel Bluetooth de gnome-control-center
+# Sin este servicio el panel Bluetooth dice "No se encontraron adaptadores".
+exec_always sh -c 'pgrep -x gsd-rfkill >/dev/null || exec env XDG_CURRENT_DESKTOP=GNOME /usr/libexec/gsd-rfkill'
+
+# Demonio de notificaciones Wayland (Mako)
+exec_always sh -c 'pgrep -x mako >/dev/null || exec mako'
+
+# Demonio del gestor de archivos y USB (Thunar)
+exec_always sh -c 'pgrep -x thunar >/dev/null || exec thunar --daemon'
+
+# Historial del portapapeles (cliphist + nwg-clipman)
+exec_always sh -c 'pgrep -x wl-paste >/dev/null || exec wl-paste --watch cliphist store'
+
+# Seguimiento del reproductor multimedia activo (MPRIS/playerctl)
+exec_always sh -c 'pgrep -x playerctld >/dev/null || exec playerctld daemon'
+
+# Avisos de batería baja (50/40/30/20/10/5 %) y batería completa (mako)
+exec_always sh -c 'pgrep -x battery-notify >/dev/null || exec ~/.local/bin/battery-notify'
+
+# Bloqueo por inactividad y suspensión (Swayidle + Swaylock)
+# Lee automáticamente ~/.config/swayidle/config
+exec_always sh -c 'pgrep -x swayidle >/dev/null || exec swayidle -w'
+
+# Apariencia, temas e iconos GTK (nwg-look)
+exec_always nwg-look -a
+
+# Filtro de luz cálida / protector de vista (Gammastep)
+exec_always sh -c 'pkill -x gammastep; exec gammastep'
+
+# Fondo de pantalla (Sway 1.10+)
+# ---------------------------------------------------------------
+# Sway 1.10 tiene su propio cliente swaybg interno: la forma correcta es
+# declarar el fondo con "output". NO lanzar swaybg a mano en el autostart:
+# si no hay "output ... bg", Sway arranca un swaybg sin argumentos que pinta
+# negro encima y deja el fondo en negro hasta recargar.
+#
+# Modos: fill (recorta), fit (entera), stretch, center, tile.
+output * bg /home/sam/Imágenes/wallpapers/nature/nature-03.jpg fill
+
+include /etc/sway/config.d/*

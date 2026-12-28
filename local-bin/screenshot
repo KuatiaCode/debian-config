@@ -1,0 +1,75 @@
+#!/bin/bash
+# Capturas de pantalla en Wayland con grim + slurp.
+#
+# Uso: screenshot [full|area|window]
+#   full    pantalla completa (todas las salidas)
+#   area    selección rectangular con slurp (Esc o clic cancelan)
+#   window  ventana que tiene el foco en Sway
+#
+# Guarda en ~/Imágenes/Capturas (crea la carpeta si falta), copia la imagen
+# al portapapeles como image/png y avisa con una notificación de mako.
+
+set -u
+
+export PATH="/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin:$PATH"
+
+MODE="${1:-full}"
+DIR="${XDG_PICTURES_DIR:-$HOME/Imágenes}/capturas"
+mkdir -p "$DIR"
+FILE="$DIR/captura_$(date '+%Y-%m-%d_%H-%M-%S').png"
+
+notify() {
+    gdbus call --session \
+        --dest org.freedesktop.Notifications \
+        --object-path /org/freedesktop/Notifications \
+        --method org.freedesktop.Notifications.Notify \
+        "captura" 0 "camera-photo" "captura guardada" "$1" "[]" "{}" 3000 >/dev/null 2>&1
+}
+
+case "$MODE" in
+    full)
+        grim "$FILE" || exit 1
+        ;;
+    area)
+        # Colores de slurp en Gruvbox: fondo oscuro translúcido, borde
+        # naranja y selección con tinte naranja suave.
+        geom=$(slurp -d -b 1d202180 -c fe8019ff -s fe801933 -w 2) || exit 0
+        [ -n "$geom" ] || exit 0
+        grim -g "$geom" "$FILE" || exit 1
+        ;;
+    window)
+        geom=$(swaymsg -t get_tree 2>/dev/null | python3 -c '
+import json, sys
+
+def find(n):
+    if n.get("focused") and n.get("type") in ("con", "floating_con"):
+        r = n.get("rect") or {}
+        if r.get("width", 0) > 0 and r.get("height", 0) > 0:
+            return "%d,%d %dx%d" % (r["x"], r["y"], r["width"], r["height"])
+    for c in n.get("nodes", []) + n.get("floating_nodes", []):
+        res = find(c)
+        if res:
+            return res
+    return None
+
+try:
+    g = find(json.load(sys.stdin))
+except Exception:
+    g = None
+if g:
+    print(g)
+')
+        [ -n "$geom" ] || exit 1
+        grim -g "$geom" "$FILE" || exit 1
+        ;;
+    *)
+        echo "Uso: $0 [full|area|window]" >&2
+        exit 1
+        ;;
+esac
+
+# Copiar la imagen al portapapeles (cliphist la guarda en el historial).
+wl-copy --type image/png < "$FILE" 2>/dev/null
+
+notify "$FILE"
+exit 0

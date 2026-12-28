@@ -1,0 +1,13 @@
+# Configuración de inactividad y suspensión (Swayidle)
+# - 10 min (600s): bloquea con ~/.local/bin/lock (swaylock-effects + HUD)
+# - 20 min (1200s): apaga el monitor y lo reactiva al mover ratón o teclado
+# - Al suspender (ej. cerrar tapa): bloquea antes de dormir el equipo
+#
+# El bloqueo y el apagado por inactividad pasan por ~/.local/bin/idle-action,
+# que los omite mientras el modo presentación está activo
+# (~/.local/bin/presentation: clic en el bloque PRES de la barra o $mod+Shift+p).
+# El bloqueo manual ($mod+l) y el bloqueo al suspender NO se desactivan.
+
+timeout 600 '~/.local/bin/idle-action lock'
+timeout 1200 '~/.local/bin/idle-action dpms-off' resume '~/.local/bin/idle-action dpms-on'
+before-sleep '~/.local/bin/lock'

@@ -1,0 +1,32 @@
+# Zathura - Gruvbox Dark Hard (paleta en ~/Documentos/ia/paleta-colores-gruvbox.txt)
+set default-bg "#1d2021"
+set default-fg "#ebdbb2"
+set statusbar-bg "#3c3836"
+set statusbar-fg "#ebdbb2"
+set inputbar-bg "#282828"
+set inputbar-fg "#ebdbb2"
+set notification-bg "#282828"
+set notification-fg "#ebdbb2"
+set notification-error-bg "#282828"
+set notification-error-fg "#fb4934"
+set notification-warning-bg "#282828"
+set notification-warning-fg "#fabd2f"
+set completion-bg "#282828"
+set completion-fg "#ebdbb2"
+set completion-highlight-bg "#b8bb26"
+set completion-highlight-fg "#1d2021"
+set completion-group-bg "#3c3836"
+set completion-group-fg "#fabd2f"
+set index-bg "#282828"
+set index-fg "#ebdbb2"
+set index-active-bg "#b8bb26"
+set index-active-fg "#1d2021"
+set highlight-color "#fabd2f"
+set highlight-active-color "#fe8019"
+set render-loading-bg "#1d2021"
+set render-loading-fg "#ebdbb2"
+set font "FiraCode Nerd Font Mono 10"
+set selection-clipboard clipboard
+set adjust-open width
+set page-padding 8
+set pages-per-row 1

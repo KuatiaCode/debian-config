@@ -1,0 +1,6 @@
+{ "label" : "lock", "action" : "~/.local/bin/lock", "text" : " Bloquear", "keybind" : "l" }
+{ "label" : "logout", "action" : "swaymsg exit", "text" : " Cerrar sesión", "keybind" : "e" }
+{ "label" : "suspend", "action" : "systemctl suspend", "text" : " Suspender", "keybind" : "s" }
+{ "label" : "reboot", "action" : "systemctl reboot", "text" : " Reiniciar", "keybind" : "r" }
+{ "label" : "shutdown", "action" : "systemctl poweroff", "text" : " Apagar", "keybind" : "p" }
+{ "label" : "cancel", "action" : "pkill -x wlogout", "text" : " Cancelar", "keybind" : "c" }

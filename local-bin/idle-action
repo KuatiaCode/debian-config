@@ -1,0 +1,28 @@
+#!/bin/bash
+# Acciones de inactividad para swayidle, filtradas por el modo presentación.
+#
+# Uso: idle-action lock | dpms-off | dpms-on
+#
+# Con ~/.local/bin/presentation activo, "lock" y "dpms-off" no hacen nada:
+# la pantalla se queda encendida y sin bloquear. "dpms-on" siempre enciende
+# la pantalla, porque es inofensivo y evita dejarla negra tras el modo.
+
+FLAG="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/presentation-mode"
+
+case "${1:-}" in
+    lock)
+        [ -f "$FLAG" ] && exit 0
+        exec "$HOME/.local/bin/lock"
+        ;;
+    dpms-off)
+        [ -f "$FLAG" ] && exit 0
+        swaymsg "output * power off" >/dev/null 2>&1
+        ;;
+    dpms-on)
+        swaymsg "output * power on" >/dev/null 2>&1
+        ;;
+    *)
+        echo "Uso: $0 lock|dpms-off|dpms-on" >&2
+        exit 1
+        ;;
+esac

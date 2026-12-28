@@ -1,0 +1,49 @@
+#!/bin/bash
+# Modo presentación: impide el bloqueo y el apagado automático de pantalla.
+#
+# Uso: presentation [toggle|on|off|status]
+#   toggle (por defecto)  activa o desactiva el modo
+#   on                    activa
+#   off                   desactiva
+#   status                imprime "on" u "off"
+#
+# El estado vive en $XDG_RUNTIME_DIR, así que se limpia solo al cerrar sesión
+# (un reinicio nunca deja el modo activado por sorpresa).
+#
+# Quien consulta el estado es ~/.local/bin/idle-action, llamado por swayidle:
+# con el modo activo, los timeouts de inactividad no bloquean ni apagan la
+# pantalla. El bloqueo manual ($mod+l) y el bloqueo al suspender siguen
+# funcionando.
+
+FLAG="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/presentation-mode"
+
+case "${1:-toggle}" in
+    status)
+        [ -f "$FLAG" ] && echo on || echo off
+        exit 0
+        ;;
+    on)
+        : > "$FLAG"
+        ;;
+    off)
+        rm -f "$FLAG"
+        ;;
+    toggle)
+        if [ -f "$FLAG" ]; then
+            rm -f "$FLAG"
+        else
+            : > "$FLAG"
+        fi
+        ;;
+    *)
+        echo "Uso: $0 [toggle|on|off|status]" >&2
+        exit 1
+        ;;
+esac
+
+# Si se acaba de activar y la pantalla estaba apagada por DPMS, encenderla.
+if [ -f "$FLAG" ]; then
+    swaymsg "output * power on" >/dev/null 2>&1
+fi
+
+exit 0

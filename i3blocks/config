@@ -1,0 +1,66 @@
+# Configuración de i3blocks para swaybar
+# Cada bloque llama a ~/.config/sway/status/status.sh con su módulo.
+
+separator=true
+separator_block_width=14
+markup=none
+
+[time]
+command=/home/sam/.config/sway/status/status.sh time
+interval=1
+
+[date]
+command=/home/sam/.config/sway/status/status.sh date
+interval=60
+
+[keyboard]
+command=/home/sam/.config/sway/status/status.sh keyboard
+interval=1
+
+[presentation]
+command=/home/sam/.config/sway/status/status.sh presentation
+interval=2
+
+[battery]
+command=/home/sam/.config/sway/status/status.sh battery
+interval=10
+
+[cpu]
+command=/home/sam/.config/sway/status/status.sh cpu
+interval=2
+
+[ram]
+command=/home/sam/.config/sway/status/status.sh ram
+interval=2
+
+[swap]
+command=/home/sam/.config/sway/status/status.sh swap
+interval=5
+
+[wifi]
+command=/home/sam/.config/sway/status/status.sh wifi
+interval=5
+
+[bluetooth]
+command=/home/sam/.config/sway/status/status.sh bluetooth
+interval=10
+
+[volume]
+command=/home/sam/.config/sway/status/status.sh volume
+interval=1
+
+[clipboard]
+command=/home/sam/.config/sway/status/status.sh clipboard
+interval=5
+
+[temperature]
+command=/home/sam/.config/sway/status/status.sh temperature
+interval=5
+
+[media]
+command=/home/sam/.config/sway/status/status.sh media
+interval=1
+
+[disk]
+command=/home/sam/.config/sway/status/status.sh disk
+interval=30

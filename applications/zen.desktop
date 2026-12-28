@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Zen Browser
+GenericName=Navegador web
+Comment=Navegador de código abierto centrado en la privacidad, basado en Firefox
+Exec=/home/sam/.local/opt/zen/zen %u
+Icon=zen
+Terminal=false
+Categories=Network;WebBrowser;
+Keywords=browser;web;navegador;internet;firefox;zen;
+StartupWMClass=zen
+StartupNotify=false
+MimeType=text/html;text/xml;application/xhtml+xml;application/xml;application/vnd.mozilla.xul+xml;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/ftp;
+Actions=new-window;private-window;
+
+[Desktop Action new-window]
+Name=Ventana nueva
+Exec=/home/sam/.local/opt/zen/zen --new-window
+
+[Desktop Action private-window]
+Name=Ventana privada
+Exec=/home/sam/.local/opt/zen/zen --private-window

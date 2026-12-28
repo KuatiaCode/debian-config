@@ -1,0 +1,15 @@
+# Swayimg - Gruvbox Dark Hard (paleta en ~/Documentos/ia/paleta-colores-gruvbox.txt)
+[viewer]
+window = #1d2021ff
+transparency = #1d2021ff
+
+[gallery]
+background = #282828ff
+border = #fe8019ff
+shadow = #000000ff
+
+[font]
+name = FiraCode Nerd Font Mono
+size = 12
+color = #ebdbb2ff
+shadow = #00000000

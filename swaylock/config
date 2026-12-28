@@ -1,0 +1,69 @@
+# ============================================
+# Configuración de Swaylock - Tema Gruvbox Dark
+# Basado en ~/Documentos/paleta-colores-gruvbox.txt
+# ============================================
+
+# --- Fondo ---
+# Imagen de bloqueo (color queda como respaldo si la imagen no existe)
+color=1d2021
+image=/home/sam/Imágenes/wallpapers/nature/nature-07.png
+
+# Modos: fill (recorta para llenar), fit (entera), stretch, center, tile
+scaling=fill
+
+# Para cambiar de fondo: cambia la ruta de "image=" por otra imagen.
+# Para volver al color sólido: comenta image= y scaling=.
+#
+# Para probar sin esperar al bloqueo automático:
+#   ~/.local/bin/lock   (o $mod+l), desbloquea con tu contraseña.
+
+# --- Comportamiento ---
+ignore-empty-password
+#clock
+#timestr=%R
+#datestr=%a, %e of %B
+show-failed-attempts
+indicator-caps-lock
+
+# --- Tipografía e indicador ---
+font=FiraCode Nerd Font Mono Bold
+font-size=20
+indicator-radius=100
+indicator-thickness=8
+
+# --- Colores del anillo (Gruvbox Dark) ---
+inside-color=282828
+ring-color=504945
+line-color=1d2021
+separator-color=1d2021
+text-color=ebdbb2
+
+# Al escribir / borrar
+key-hl-color=8ec07c
+bs-hl-color=d65d0e
+
+# Al limpiar entrada (Esc / Ctrl+u)
+inside-clear-color=3c3836
+ring-clear-color=d79921
+line-clear-color=1d2021
+text-clear-color=ebdbb2
+
+# Bloq Mayús activo
+inside-caps-lock-color=3c3836
+ring-caps-lock-color=d79921
+line-caps-lock-color=1d2021
+text-caps-lock-color=fabd2f
+caps-lock-key-hl-color=fabd2f
+caps-lock-bs-hl-color=d65d0e
+
+# Verificando contraseña
+inside-ver-color=282828
+ring-ver-color=458588
+line-ver-color=1d2021
+text-ver-color=83a598
+
+# Contraseña incorrecta
+inside-wrong-color=3c3836
+ring-wrong-color=cc241d
+line-wrong-color=1d2021
+text-wrong-color=fb4934

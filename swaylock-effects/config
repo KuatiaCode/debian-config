@@ -1,0 +1,83 @@
+# ============================================
+#  Configuración de swaylock-effects (fork ast)
+#  Tema Gruvbox Dark Hard
+#  Basado en ~/Documentos/ia/paleta-colores-gruvbox.txt
+# ============================================
+# Este es el fork mantenido de swaylock-effects: fusiona swaylock 1.8.6 y
+# usa ext-session-lock-v1 (compatible con Sway 1.10). Binario instalado en
+# ~/.local/bin/swaylock-effects. Se lanza con ~/.local/bin/lock.
+
+# --- Fondo ---
+color=1d2021
+image=/home/sam/Imágenes/wallpapers/nature/nature-07.png
+
+# fill = recorta para llenar | fit | stretch | center | tile
+scaling=fill
+
+# Aparición suave (segundos)
+fade-in=0.3
+
+# --- Comportamiento ---
+ignore-empty-password
+show-failed-attempts
+indicator-caps-lock
+
+# --- Círculo y reloj ---
+# El indicador se muestra desde que aparece la pantalla de bloqueo
+indicator
+indicator-idle-visible
+# Reloj dentro del círculo, formato 24 h
+clock
+timestr=%H:%M
+# Fecha en español (locale es_PY): "vie 11 dic"
+datestr=%a %e %b
+# Distribución del teclado mientras se escribe
+show-keyboard-layout
+
+# --- Tipografía e indicador ---
+font=FiraCode Nerd Font Mono Bold
+font-size=26
+indicator-radius=110
+indicator-thickness=8
+
+# --- Colores del anillo (Gruvbox Dark Hard) ---
+inside-color=1d2021e6
+ring-color=665c54
+line-color=1d2021
+separator-color=1d2021
+text-color=ebdbb2
+
+# Al escribir / borrar
+key-hl-color=8ec07c
+bs-hl-color=d65d0e
+
+# Al limpiar entrada (Esc / Ctrl+u)
+inside-clear-color=3c3836
+ring-clear-color=d79921
+line-clear-color=1d2021
+text-clear-color=ebdbb2
+
+# Bloq Mayús activo
+inside-caps-lock-color=3c3836
+ring-caps-lock-color=d79921
+line-caps-lock-color=1d2021
+text-caps-lock-color=fabd2f
+caps-lock-key-hl-color=fabd2f
+caps-lock-bs-hl-color=d65d0e
+
+# Verificando contraseña
+inside-ver-color=282828
+ring-ver-color=458588
+line-ver-color=1d2021
+text-ver-color=83a598
+
+# Contraseña incorrecta
+inside-wrong-color=3c3836
+ring-wrong-color=cc241d
+line-wrong-color=1d2021
+text-wrong-color=fb4934
+
+# --- Caja de la distribución del teclado ---
+layout-bg-color=1d2021e6
+layout-border-color=665c54
+layout-text-color=ebdbb2

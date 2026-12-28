@@ -1,0 +1,219 @@
+#!/bin/bash
+# Avisos de batería mediante notificaciones de mako (D-Bus).
+#
+# Umbrales de descarga: 50, 40, 30, 20, 10 y 5 %.
+# Cada umbral se avisa una sola vez por ciclo de descarga; al cargar o
+# llenarse se reinicia el ciclo. Avisa también al conectar el cargador
+# (indicando si está cargando) y una vez al completarse la carga
+# (estado Full o 100 %).
+#
+# Uso normal: lo arranca el autostart de Sway en segundo plano.
+#   battery-notify [--once]
+#
+# Variables opcionales (útiles para pruebas):
+#   BATTERY_NOTIFY_BAT       ruta sysfs de la batería (por defecto BAT*)
+#   BATTERY_NOTIFY_AC        ruta sysfs del cargador (por defecto AC*)
+#   BATTERY_NOTIFY_STATE     archivo de estado
+#   BATTERY_NOTIFY_INTERVAL  segundos entre comprobaciones (10)
+
+set -u
+
+export PATH="/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin:${PATH:-}"
+
+ONCE=0
+[ "${1:-}" = "--once" ] && ONCE=1
+
+INTERVAL="${BATTERY_NOTIFY_INTERVAL:-10}"
+
+BAT="${BATTERY_NOTIFY_BAT:-}"
+if [ -z "$BAT" ]; then
+    for d in /sys/class/power_supply/BAT*; do
+        [ -d "$d" ] && { BAT="$d"; break; }
+    done
+fi
+
+AC="${BATTERY_NOTIFY_AC:-}"
+if [ -z "$AC" ]; then
+    for d in /sys/class/power_supply/AC*; do
+        [ -d "$d" ] && [ -r "$d/online" ] && { AC="$d"; break; }
+    done
+fi
+
+RUNTIME="${XDG_RUNTIME_DIR:-/tmp/runtime-$(id -u)}"
+STATE="${BATTERY_NOTIFY_STATE:-$RUNTIME/battery-notify.state}"
+mkdir -p "$(dirname "$STATE")" 2>/dev/null
+
+# Estado persistente: primera línea = umbrales ya avisados en esta descarga;
+# segunda línea = 1 si ya se avisó de batería completa en esta carga;
+# tercera línea = 1/0 si el cargador estaba conectado (vacío = primera vez).
+FIRED=""
+FULL_NOTIFIED=0
+CHARGER_STATE=""
+if [ -r "$STATE" ]; then
+    {
+        IFS= read -r FIRED || FIRED=""
+        IFS= read -r FULL_NOTIFIED || FULL_NOTIFIED=0
+        IFS= read -r CHARGER_STATE || CHARGER_STATE=""
+    } < "$STATE"
+fi
+case "$FULL_NOTIFIED" in 0|1) ;; *) FULL_NOTIFIED=0 ;; esac
+case "$CHARGER_STATE" in 0|1|"") ;; *) CHARGER_STATE="" ;; esac
+
+thresholds=(5 10 20 30 40 50)
+
+notify() {
+    local urgency="$1" icon="$2" summary="$3" body="$4"
+    gdbus call --session \
+        --dest org.freedesktop.Notifications \
+        --object-path /org/freedesktop/Notifications \
+        --method org.freedesktop.Notifications.Notify \
+        -- "battery-notify" 0 "$icon" "$summary" "$body" "[]" \
+        "{'urgency': <byte $urgency>}" -1 >/dev/null 2>&1
+}
+
+notify_low() {
+    local threshold="$1" capacity="$2" urgency icon
+    urgency=1
+    case "$threshold" in
+        50|40|30) icon="battery-good" ;;
+        20)       icon="battery-caution" ;;
+        10)       icon="battery-caution"; urgency=2 ;;
+        5)        icon="battery-empty"; urgency=2 ;;
+        *)        icon="battery-caution" ;;
+    esac
+    notify "$urgency" "$icon" "Batería baja: ${capacity}%" \
+        "Ha bajado del ${threshold}%. Conecta el cargador."
+}
+
+notify_full() {
+    local capacity="$1"
+    notify 1 "battery-full-charged" "Batería completa: ${capacity}%" \
+        "La batería ha terminado de cargarse. Puedes desconectar el cargador."
+}
+
+notify_charger() {
+    local capacity="$1" status="$2" icon body
+    case "$status" in
+        Charging)
+            icon="battery-good-charging"
+            body="La batería se está cargando (${capacity}%)."
+            ;;
+        Full)
+            icon="battery-full-charged"
+            body="La batería está completa (${capacity}%)."
+            ;;
+        "Not charging")
+            icon="battery-good"
+            body="Batería al ${capacity}% (no está cargando)."
+            ;;
+        *)
+            icon="battery-good-charging"
+            body="Batería al ${capacity}%."
+            ;;
+    esac
+    notify 1 "$icon" "Cargador conectado" "$body"
+}
+
+is_fired() {
+    case " $FIRED " in
+        *" $1 "*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+save_state() {
+    local tmp="$STATE.tmp.$$"
+    printf '%s\n%s\n%s\n' "$FIRED" "$FULL_NOTIFIED" "$CHARGER_STATE" > "$tmp" 2>/dev/null && \
+        mv -f "$tmp" "$STATE" 2>/dev/null
+}
+
+while :; do
+    capacity=""
+    status=""
+    if [ -n "$BAT" ] && [ -r "$BAT/capacity" ]; then
+        capacity=$(cat "$BAT/capacity" 2>/dev/null)
+        status=$(cat "$BAT/status" 2>/dev/null)
+        case "$capacity" in ''|*[!0-9]*) capacity="" ;; esac
+    fi
+
+    if [ -n "$capacity" ]; then
+        changed=0
+
+        # Cargador conectado: se prefiere el estado real de AC (sysfs);
+        # si no existe, se deduce del estado de la batería.
+        plugged=""
+        if [ -n "$AC" ] && [ -r "$AC/online" ]; then
+            ac_online=$(cat "$AC/online" 2>/dev/null)
+            case "$ac_online" in
+                0) plugged=0 ;;
+                1) plugged=1 ;;
+            esac
+        fi
+        if [ -z "$plugged" ]; then
+            case "$status" in
+                Charging|Full|"Not charging") plugged=1 ;;
+                Discharging) plugged=0 ;;
+            esac
+        fi
+        if [ -n "$plugged" ]; then
+            if [ -z "$CHARGER_STATE" ]; then
+                # Primera ejecución: fijar la línea base sin avisar.
+                CHARGER_STATE="$plugged"
+                changed=1
+            elif [ "$plugged" != "$CHARGER_STATE" ]; then
+                if [ "$plugged" = "1" ]; then
+                    notify_charger "$capacity" "$status"
+                    # Si ya está completa, evitar el aviso duplicado de completa.
+                    if [ "$status" = "Full" ] || [ "$capacity" -ge 100 ]; then
+                        FULL_NOTIFIED=1
+                    fi
+                fi
+                CHARGER_STATE="$plugged"
+                changed=1
+            fi
+        fi
+
+        case "$status" in
+            Discharging)
+                if [ "$FULL_NOTIFIED" != "0" ]; then
+                    FULL_NOTIFIED=0
+                    changed=1
+                fi
+                # Umbral más cercano ya alcanzado (el menor T >= capacidad).
+                target=""
+                for t in "${thresholds[@]}"; do
+                    if [ "$capacity" -le "$t" ]; then
+                        target="$t"
+                        break
+                    fi
+                done
+                if [ -n "$target" ] && ! is_fired "$target"; then
+                    notify_low "$target" "$capacity"
+                    FIRED="${FIRED:+$FIRED }$target"
+                    changed=1
+                fi
+                ;;
+            Charging|Full|"Not charging")
+                # Al cargar se reinicia el ciclo de avisos de descarga.
+                if [ -n "$FIRED" ]; then
+                    FIRED=""
+                    changed=1
+                fi
+                if [ "$status" = "Full" ] || [ "$capacity" -ge 100 ]; then
+                    if [ "$FULL_NOTIFIED" != "1" ]; then
+                        notify_full "$capacity"
+                        FULL_NOTIFIED=1
+                        changed=1
+                    fi
+                elif [ "$FULL_NOTIFIED" != "0" ]; then
+                    FULL_NOTIFIED=0
+                    changed=1
+                fi
+                ;;
+        esac
+        [ "$changed" = "1" ] && save_state
+    fi
+
+    [ "$ONCE" = "1" ] && break
+    sleep "$INTERVAL"
+done

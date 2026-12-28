@@ -1,0 +1,41 @@
+/* Fuente y efectos */
+* {
+    background-image: none;
+    box-shadow: none;
+    transition: 150ms ease-in-out;
+    font-family: "FiraCode Nerd Font Mono";
+}
+
+/* Fondo oscuro semitransparente sobre el escritorio */
+window {
+    background-color: rgba(29, 32, 33, 0.92);
+}
+
+/* Botones */
+button {
+    color: #ebdbb2;
+    background-color: rgba(40, 40, 40, 0.85);
+    border: 2px solid #504945;
+    border-radius: 14px;
+    margin: 10px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 20%;
+}
+
+/* Botón bajo el cursor / con foco: naranja Gruvbox */
+button:hover,
+button:focus,
+button:active {
+    color: #1d2021;
+    background-color: #fe8019;
+    border-color: #fe8019;
+}
+
+/* Icono (línea 1) + nombre de la acción (línea 2), en la misma etiqueta */
+label {
+    font-size: 30px;
+    margin: 6px;
+    /* wlogout alinea el texto al 90% de la altura; este relleno lo centra */
+    padding-bottom: 84px;
+}

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Pega una entrada del historial de cliphist usando fuzzel.
+# Atajo: $mod+Shift+v
+sel=$(cliphist list 2>/dev/null | fuzzel --dmenu --width 60) || exit 0
+[ -n "$sel" ] || exit 0
+printf '%s' "$sel" | cliphist decode | wl-copy

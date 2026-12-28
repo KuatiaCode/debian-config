@@ -1,0 +1,22 @@
+# Logs temporales y cachés
+*.log
+btop.log
+*.tmp
+*.swp
+*~
+
+# Cachés de aplicaciones
+.cache/
+Cache/
+GPUCache/
+Session Storage/
+Local Storage/
+
+# Credenciales y entorno local
+.env
+.env.*
+
+# Basura de sistemas de archivos
+.DS_Store
+Thumbs.db
+desktop.ini
